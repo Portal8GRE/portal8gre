@@ -1,3 +1,4 @@
+// IDEB update v0.8.5 — Ubiarci + GRE pela média das escolas selecionadas
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
@@ -294,6 +295,23 @@
   }
 
 
+
+  function canonicalIdebSchoolName(name=''){
+    const normalized=String(name||'')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .toUpperCase()
+      .replace(/\s+/g,' ')
+      .trim();
+
+    if(
+      normalized.includes('CETI LUIZ UBIRACI DE CARVALHO') ||
+      normalized.includes('CETI LUIZ UBIARCI DE CARVALHO')
+    ){
+      return 'CETI Luiz Ubiarci de Carvalho';
+    }
+    return String(name||'');
+  }
+
   function normalizeIdebGoalName(v=''){
     let s=String(v||'')
       .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -372,7 +390,9 @@
       .filter(r=>r._goal!==null && idebIncluded(r))
       .sort((a,b)=>String(a.escola_nome).localeCompare(String(b.escola_nome),'pt-BR'));
 
-    const greRows=rows;
+    // A nota da 8ª GRE é a média aritmética simples dos IDEBs 2025
+    // de TODAS as escolas selecionadas na composição da GRE.
+    const greRows=idebRows('Ensino Médio',2025).filter(idebIncluded);
     const greActual=idebAverage(greRows);
     const grePercent=greActual===null?null:(greActual/IDEB_GRE_GOAL_2025)*100;
     const reached=rows.filter(r=>Number.isFinite(r._percent)&&r._percent>=100).length;
@@ -383,7 +403,7 @@
     const rowsHtml=rows.map(r=>{
       const [label,cls]=idebGoalStatus(r._percent);
       return `<tr>
-        <td class="school-cell"><strong>${esc(r.escola_nome)}</strong><small>${esc(r.municipio||'')}</small></td>
+        <td class="school-cell"><strong>${esc(canonicalIdebSchoolName(r.escola_nome))}</strong><small>${esc(r.municipio||'')}</small></td>
         <td class="goal-number">${fmtIdebGoal(r._goal)}</td>
         <td class="goal-number"><strong>${fmtIdeb(r.ideb)}</strong></td>
         <td>
@@ -404,7 +424,7 @@
       `<div class="ideb-goals-modal ideb-goals-wide">
         <div class="ideb-goal-summary">
           <article><small>Meta da 8ª GRE</small><strong>${fmtIdebGoal(IDEB_GRE_GOAL_2025)}</strong><span>2025</span></article>
-          <article><small>IDEB da 8ª GRE</small><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong><span>Média das escolas selecionadas</span></article>
+          <article><small>IDEB da 8ª GRE</small><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong><span>Média aritmética das escolas selecionadas</span></article>
           <article><small>Percentual atingido</small><strong>${fmtPercent(grePercent)}</strong><span>${greStatus[0]}</span></article>
           <article><small>Escolas que atingiram a meta</small><strong>${reached}/${rows.length}</strong><span>${fmtPercent(averagePercent)} de cumprimento médio</span></article>
         </div>
@@ -422,7 +442,7 @@
             <tbody>
               ${rowsHtml}
               <tr class="gre-goal-row">
-                <td><strong>8ª GRE</strong><small>Média das escolas selecionadas</small></td>
+                <td><strong>8ª GRE</strong><small>Média aritmética das escolas selecionadas</small></td>
                 <td class="goal-number"><strong>${fmtIdebGoal(IDEB_GRE_GOAL_2025)}</strong></td>
                 <td class="goal-number"><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong></td>
                 <td>
@@ -466,7 +486,9 @@
 
     const allRows=idebRows(stage,year);
     const included=allRows.filter(idebIncluded);
-    const avg=idebAverage(included);
+    const avg=included.length
+      ? included.reduce((sum,r)=>sum+Number(r.ideb||0),0)/included.length
+      : null;
     const sortedIncluded=[...included].sort((a,b)=>Number(b.ideb)-Number(a.ideb));
     const maxRow=sortedIncluded[0]||null;
     const minRow=sortedIncluded.at(-1)||null;
@@ -482,9 +504,9 @@
     setText('#idebKpiSchools',included.length);
     setText('#idebKpiSchoolsNote',`${allRows.length} escola(s) com resultado`);
     setText('#idebKpiMax',maxRow?fmtIdeb(maxRow.ideb):'—');
-    setText('#idebKpiMaxSchool',maxRow?.escola_nome||'—');
+    setText('#idebKpiMaxSchool',maxRow?canonicalIdebSchoolName(maxRow.escola_nome):'—');
     setText('#idebKpiMin',minRow?fmtIdeb(minRow.ideb):'—');
-    setText('#idebKpiMinSchool',minRow?.escola_nome||'—');
+    setText('#idebKpiMinSchool',minRow?canonicalIdebSchoolName(minRow.escola_nome):'—');
     setText('#idebKpiEvolution',greEvolution===null?'—':fmtSigned(greEvolution));
     setText('#idebKpiEvolutionNote',previousPoint?`${previousPoint.ano} → ${year}`:'Sem edição anterior consolidada');
 
@@ -537,7 +559,7 @@
       const includedNow=idebIncluded(r);
       const cls=idebEvolutionClass(r._evol);
       return `<tr class="${includedNow?'':'ideb-row-excluded'}">
-        <td class="school-cell"><strong>${esc(r.escola_nome)}</strong></td>
+        <td class="school-cell"><strong>${esc(canonicalIdebSchoolName(r.escola_nome))}</strong></td>
         <td>${esc(r.municipio||'—')}</td>
         <td><strong class="ideb-score">${fmtIdeb(r.ideb)}</strong></td>
         <td>${r._prev?`${r._prev.ano}: ${fmtIdeb(r._prev.ideb)}`:'—'}</td>
@@ -569,7 +591,7 @@
           <div><small>Evolução acumulada</small><strong class="${idebEvolutionClass(accum)}">${accum===null?'—':fmtSigned(accum)}</strong><span>${first?.ano||''} → ${last?.ano||''}</span></div>
           <div><small>Município</small><strong class="text-value">${esc(row.municipio||'—')}</strong><span>${esc(row.etapa)}</span></div>
         </div>
-        <div class="ideb-modal-chart">${idebLineSvg(points,{label:`Evolução do IDEB - ${row.escola_nome}`})}</div>
+        <div class="ideb-modal-chart">${idebLineSvg(points,{label:`Evolução do IDEB - ${canonicalIdebSchoolName(row.escola_nome)}`})}</div>
         ${current&&Number(current.ano)===2025?`
           <div class="ideb-component-grid">
             <div><small>Aprendizado 2025</small><strong>${Number(current.aprendizado).toFixed(2).replace('.',',')}</strong></div>
@@ -604,7 +626,7 @@
           <strong id="idebCompositionCount"></strong>
         </div>
         <div class="ideb-composition-list">
-          ${rows.map(r=>`<label class="ideb-check-row"><input type="checkbox" data-ideb-composition="${esc(r.id)}" ${idebIncluded(r)?'checked':''}><span><strong>${esc(r.escola_nome)}</strong><small>${esc(r.municipio||'')} • IDEB ${fmtIdeb(r.ideb)}</small></span></label>`).join('')}
+          ${rows.map(r=>`<label class="ideb-check-row"><input type="checkbox" data-ideb-composition="${esc(r.id)}" ${idebIncluded(r)?'checked':''}><span><strong>${esc(canonicalIdebSchoolName(r.escola_nome))}</strong><small>${esc(r.municipio||'')} • IDEB ${fmtIdeb(r.ideb)}</small></span></label>`).join('')}
         </div>
         <div class="modal-actions">
           <button type="button" data-close class="btn secondary">Cancelar</button>
