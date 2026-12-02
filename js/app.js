@@ -369,10 +369,10 @@
         const percent=goal&&Number.isFinite(actual)?(actual/goal)*100:null;
         return {...r,_goal:goal,_percent:percent};
       })
-      .filter(r=>r._goal!==null)
+      .filter(r=>r._goal!==null && idebIncluded(r))
       .sort((a,b)=>String(a.escola_nome).localeCompare(String(b.escola_nome),'pt-BR'));
 
-    const greRows=rows.filter(idebIncluded);
+    const greRows=rows;
     const greActual=idebAverage(greRows);
     const grePercent=greActual===null?null:(greActual/IDEB_GRE_GOAL_2025)*100;
     const reached=rows.filter(r=>Number.isFinite(r._percent)&&r._percent>=100).length;
@@ -401,7 +401,7 @@
     openModal(
       'Meta IDEB 2025',
       'Ensino Médio • 8ª GRE',
-      `<div class="ideb-goals-modal">
+      `<div class="ideb-goals-modal ideb-goals-wide">
         <div class="ideb-goal-summary">
           <article><small>Meta da 8ª GRE</small><strong>${fmtIdebGoal(IDEB_GRE_GOAL_2025)}</strong><span>2025</span></article>
           <article><small>IDEB da 8ª GRE</small><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong><span>Média das escolas selecionadas</span></article>
@@ -440,6 +440,8 @@
         <div class="modal-actions"><button type="button" data-close class="btn primary">Fechar</button></div>
       </div>`
     );
+    const goalsModal=document.querySelector('.modal-card:has(.ideb-goals-wide)');
+    if(goalsModal) goalsModal.classList.add('ideb-goals-modal-card');
   }
 
   function renderIdeb(){
@@ -514,7 +516,9 @@
       `:'<div class="empty-block">Nenhuma escola selecionada para esta edição.</div>';
     }
 
-    let display=allRows.filter(r=>!q||[r.escola_nome,r.municipio].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(q)));
+    let display=allRows
+      .filter(idebIncluded)
+      .filter(r=>!q||[r.escola_nome,r.municipio].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(q)));
     display=display.map(r=>{
       const prev=idebPrevious(r);
       return {...r,_prev:prev,_evol:prev?Number(r.ideb)-Number(prev.ideb):null};
@@ -526,7 +530,7 @@
       return Number(b.ideb)-Number(a.ideb);
     });
 
-    setText('#idebResultCount',`${display.length} escola${display.length===1?'':'s'}`);
+    setText('#idebResultCount',`${display.length} escola${display.length===1?'':'s'} selecionada${display.length===1?'':'s'}`);
     $('#idebEmpty')?.classList.toggle('hidden',display.length>0);
 
     table.innerHTML=display.map(r=>{

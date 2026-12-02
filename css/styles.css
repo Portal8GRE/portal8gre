@@ -223,3 +223,49 @@ button:disabled{
 .gre-goal-row td{font-weight:700}
 @media(max-width:1000px){.ideb-goal-summary{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.ideb-banner-actions{width:100%;justify-content:flex-start}.ideb-banner-actions .btn{flex:1}.ideb-goal-summary{grid-template-columns:1fr}.ideb-goal-note{display:block}.ideb-goal-note strong{display:block;margin-bottom:4px}}
+
+
+/* IDEB v0.8.4 — quadro de metas ampliado + somente escolas selecionadas */
+.modal-card.ideb-goals-modal-card{
+  width:min(1500px,97vw);
+  max-width:1500px;
+  max-height:92vh;
+  overflow:auto;
+}
+.ideb-goals-wide{
+  min-width:0;
+}
+.ideb-goal-table-wrap{
+  width:100%;
+  overflow:auto;
+}
+.ideb-goal-table{
+  min-width:1080px;
+  width:100%;
+}
+.ideb-goal-table th,
+.ideb-goal-table td{
+  padding:10px 12px;
+}
+.ideb-goal-table th:first-child,
+.ideb-goal-table td:first-child{
+  min-width:340px;
+}
+.ideb-goal-table th:nth-child(4),
+.ideb-goal-table td:nth-child(4){
+  min-width:180px;
+}
+.ideb-goal-table th:nth-child(5),
+.ideb-goal-table td:nth-child(5){
+  min-width:140px;
+}
+@media(max-width:900px){
+  .modal-card.ideb-goals-modal-card{
+    width:100vw;
+    max-width:100vw;
+    max-height:100vh;
+    height:100vh;
+    border-radius:0;
+    padding:16px 12px;
+  }
+}
