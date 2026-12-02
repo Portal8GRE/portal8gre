@@ -293,6 +293,155 @@
     yearEl.value=years.includes(current)?String(current):String(years[0]||2025);
   }
 
+
+  function normalizeIdebGoalName(v=''){
+    let s=String(v||'')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g,' ')
+      .replace(/\bESCOLA\b/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    // O relatório recebido registra "Ubiarci"; a planilha de metas trouxe "Ubiraci".
+    s=s.replace(/\bUBIRACI\b/g,'UBIARCI');
+
+    // A EFADE VII aparece com nomenclaturas diferentes nas bases.
+    if(s.includes('DONA JANDIRA') || s.includes('EFADE VII')) return 'EFADE VII DONA JANDIRA';
+    return s;
+  }
+
+  const IDEB_GOALS_2025 = new Map([
+    ['CETI ARMANDO BURLAMAQUI',4.78],
+    ['CETI COSTA ALVARENGA',5.37],
+    ['CETI DESEMBARGADOR PEDRO SA',5.97],
+    ['CETI DOM EDILBERTO DINKELBORG',5.37],
+    ['CETI DR JOSE DE MOURA FE',5.28],
+    ['CETI DR JOSE GUSMAO',5.35],
+    ['CETI FAMILIA AGRICOLA DOM EDILBERTO II',4.93],
+    ['CETI FAMILIA AGRICOLA DOM EDILBERTO III',4.92],
+    ['CETI FAMILIA AGRICOLA DOM EDILBERTO IV',4.60],
+    ['CETI FAMILIA AGRICOLA DOM EDILBERTO V',5.06],
+    ['CETI FARMACEUTICO JOAO CARVALHO',4.99],
+    ['CETI FRANCIVAL RODRIGUES DO NASCIMENTO',5.14],
+    ['CETI JOAO DE SOUSA MOURA',4.82],
+    ['CETI LUIZ UBIARCI DE CARVALHO',5.29],
+    ['CETI MIGUEL MARINHO',5.23],
+    ['CETI ORLANDO CARVALHO',4.76],
+    ['CETI PROFESSOR BALDUINO BARBOSA DE DEUS',5.04],
+    ['CETI ROCHA NETO',5.56],
+    ['CETI SAO JOAO BATISTA',5.35],
+    ['CETI SAO SEBASTIAO',5.28],
+    ['CETI WILSON NUNES MARTINS FILHO',5.47],
+    ['CETI CLEMENTINO MARTINS',5.37],
+    ['EFADE VII DONA JANDIRA',5.13],
+    ['CETI SEVERO MARIA EULALIO',5.11]
+  ]);
+
+  const IDEB_GRE_GOAL_2025=5.30;
+
+  function idebGoalForSchool(name){
+    return IDEB_GOALS_2025.get(normalizeIdebGoalName(name)) ?? null;
+  }
+
+  function fmtIdebGoal(v){
+    const n=Number(v);
+    return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—';
+  }
+
+  function fmtPercent(v){
+    const n=Number(v);
+    return Number.isFinite(n)?`${n.toFixed(1).replace('.',',')}%`:'—';
+  }
+
+  function idebGoalStatus(percent){
+    if(!Number.isFinite(percent)) return ['Sem meta','neutral'];
+    if(percent>=100) return ['Meta atingida','reached'];
+    if(percent>=95) return ['Muito próximo','near'];
+    return ['Abaixo da meta','below'];
+  }
+
+  function openIdebGoals2025(){
+    const rows=idebRows('Ensino Médio',2025)
+      .map(r=>{
+        const goal=idebGoalForSchool(r.escola_nome);
+        const actual=Number(r.ideb);
+        const percent=goal&&Number.isFinite(actual)?(actual/goal)*100:null;
+        return {...r,_goal:goal,_percent:percent};
+      })
+      .filter(r=>r._goal!==null)
+      .sort((a,b)=>String(a.escola_nome).localeCompare(String(b.escola_nome),'pt-BR'));
+
+    const greRows=rows.filter(idebIncluded);
+    const greActual=idebAverage(greRows);
+    const grePercent=greActual===null?null:(greActual/IDEB_GRE_GOAL_2025)*100;
+    const reached=rows.filter(r=>Number.isFinite(r._percent)&&r._percent>=100).length;
+    const averagePercent=rows.length
+      ? rows.reduce((sum,r)=>sum+(Number.isFinite(r._percent)?r._percent:0),0)/rows.length
+      : null;
+
+    const rowsHtml=rows.map(r=>{
+      const [label,cls]=idebGoalStatus(r._percent);
+      return `<tr>
+        <td class="school-cell"><strong>${esc(r.escola_nome)}</strong><small>${esc(r.municipio||'')}</small></td>
+        <td class="goal-number">${fmtIdebGoal(r._goal)}</td>
+        <td class="goal-number"><strong>${fmtIdeb(r.ideb)}</strong></td>
+        <td>
+          <div class="goal-percent-wrap">
+            <strong>${fmtPercent(r._percent)}</strong>
+            <div class="goal-progress"><i style="width:${Math.min(100,Math.max(0,r._percent||0))}%"></i></div>
+          </div>
+        </td>
+        <td><span class="goal-status ${cls}">${label}</span></td>
+      </tr>`;
+    }).join('');
+
+    const greStatus=idebGoalStatus(grePercent);
+
+    openModal(
+      'Meta IDEB 2025',
+      'Ensino Médio • 8ª GRE',
+      `<div class="ideb-goals-modal">
+        <div class="ideb-goal-summary">
+          <article><small>Meta da 8ª GRE</small><strong>${fmtIdebGoal(IDEB_GRE_GOAL_2025)}</strong><span>2025</span></article>
+          <article><small>IDEB da 8ª GRE</small><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong><span>Média das escolas selecionadas</span></article>
+          <article><small>Percentual atingido</small><strong>${fmtPercent(grePercent)}</strong><span>${greStatus[0]}</span></article>
+          <article><small>Escolas que atingiram a meta</small><strong>${reached}/${rows.length}</strong><span>${fmtPercent(averagePercent)} de cumprimento médio</span></article>
+        </div>
+
+        <div class="ideb-goal-note">
+          <strong>Como é calculado?</strong>
+          <span>Percentual atingido = IDEB 2025 ÷ Meta 2025 × 100. Valores iguais ou superiores a 100% indicam que a meta foi alcançada.</span>
+        </div>
+
+        <div class="table-wrap ideb-goal-table-wrap">
+          <table class="ideb-goal-table">
+            <thead>
+              <tr><th>Escola</th><th>Meta 2025</th><th>IDEB 2025</th><th>% da meta atingida</th><th>Situação</th></tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="gre-goal-row">
+                <td><strong>8ª GRE</strong><small>Média das escolas selecionadas</small></td>
+                <td class="goal-number"><strong>${fmtIdebGoal(IDEB_GRE_GOAL_2025)}</strong></td>
+                <td class="goal-number"><strong>${greActual===null?'—':fmtIdeb(greActual)}</strong></td>
+                <td>
+                  <div class="goal-percent-wrap">
+                    <strong>${fmtPercent(grePercent)}</strong>
+                    <div class="goal-progress"><i style="width:${Math.min(100,Math.max(0,grePercent||0))}%"></i></div>
+                  </div>
+                </td>
+                <td><span class="goal-status ${greStatus[1]}">${greStatus[0]}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">A linha da 8ª GRE usa a mesma composição de escolas selecionadas no módulo IDEB para 2025.</p>
+        <div class="modal-actions"><button type="button" data-close class="btn primary">Fechar</button></div>
+      </div>`
+    );
+  }
+
   function renderIdeb(){
     const table=$('#idebTable');
     if(!table) return;
@@ -1246,6 +1395,7 @@
     if(e.target.id==='driverNextMonth'){ driverCalendarDate=new Date(driverCalendarDate.getFullYear(),driverCalendarDate.getMonth()+1,1); renderDriverCalendar(); return; }
     const driverDate=e.target.closest('[data-driver-date]'); if(driverDate){ openDriverDay(driverDate.dataset.driverDate); return; }
     if(e.target.closest('[data-close-driver-modal]')){ closeDriverModal(); return; }
+    if(e.target.id==='openIdebGoalsBtn'){ openIdebGoals2025(); return; }
     if(e.target.id==='editIdebCompositionBtn'){ openIdebComposition(); return; }
     if(e.target.id==='idebSelectAll'){ $$('[data-ideb-composition]').forEach(c=>c.checked=true); updateIdebCompositionCount(); return; }
     if(e.target.id==='idebClearAll'){ $$('[data-ideb-composition]').forEach(c=>c.checked=false); updateIdebCompositionCount(); return; }
