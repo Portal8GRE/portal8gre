@@ -1,11 +1,11 @@
-// IDEB update v0.8.5 — Ubiarci + GRE pela média das escolas selecionadas
+// IDEB/SAEB update v0.8.8 — Proficiências integradas + comparativo 2023-2025
 (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const store = window.PortalStore;
   const state = { user: null, schools: [], transport: [], visits: [], management: [], profiles: [], sectors: [], classReports: [], classItems: [], teacherMappings: [], activeClassReportId: null, aulasModuleReady: true, idebResults: [], idebComposition: [], idebModuleReady: true };
   const roleLabels = { admin:'Administrador', gerencia:'Gerência Regional', coordenacao:'Coordenação', tecnico:'Técnico da GRE', visualizacao:'Visualização', escola:'Escola' };
-  const titles = { dashboard:'Apresentação', transporte:'Gerência Regional • Transporte', ensino:'Ensino e Aprendizagem', visitas:'Ensino e Aprendizagem • Visitas', ideb:'Ensino e Aprendizagem • IDEB das Escolas', proficiencia:'Ensino e Aprendizagem • Proficiência SAEB', gestao:'Gestão e Inspeção • Acompanhamento Escolar', administracao:'Administração', prestacao:'Prestação de Contas', escolas:'Escolas', usuarios:'Usuários e Permissões', aulas:'Gestão e Inspeção • Acompanhamento de Aulas' };
+  const titles = { dashboard:'Apresentação', transporte:'Gerência Regional • Transporte', ensino:'Ensino e Aprendizagem', visitas:'Ensino e Aprendizagem • Visitas', ideb:'Ensino e Aprendizagem • IDEB das Escolas', gestao:'Gestão e Inspeção • Acompanhamento Escolar', administracao:'Administração', prestacao:'Prestação de Contas', escolas:'Escolas', usuarios:'Usuários e Permissões', aulas:'Gestão e Inspeção • Acompanhamento de Aulas' };
   let transportCalendarDate = new Date();
   let driverCalendarDate = new Date();
   let driverTransport = [];
@@ -674,34 +674,60 @@
   const SAEB_YEARS=[2017,2019,2021,2023,2025];
   const SAEB_HISTORY=new Map([
     ['CETI ARMANDO BURLAMAQUI',{matematica:{2023:262.48,2025:271.83},portugues:{2023:271.19,2025:256.62}}],
-    ['CETI CLEMENTINO MARTINS',{matematica:{2017:263.67,2019:260.63,2023:265.84,2025:311.37},portugues:{2017:252.24,2025:289.49}}],
+    ['CETI CLEMENTINO MARTINS',{matematica:{2017:263.67,2019:260.63,2023:265.84,2025:311.37},portugues:{2017:252.24,2023:264.5,2025:289.49}}],
     ['CETI COSTA ALVARENGA',{matematica:{2019:242.47,2023:259.14,2025:270.56},portugues:{2023:247.74,2025:266.79}}],
     ['CETI DESEMBARGADOR PEDRO SA',{matematica:{2017:316.37,2019:292.99,2023:303.89,2025:334.48},portugues:{2017:308.30,2023:290.78,2025:290.27}}],
-    ['CETI DOM EDILBERTO DINKELBORG',{matematica:{2017:259.93,2019:251.57,2023:255.94,2025:339.17},portugues:{2017:247.63,2019:243.66,2025:294.67}}],
+    ['CETI DOM EDILBERTO DINKELBORG',{matematica:{2017:259.93,2019:251.57,2023:255.94,2025:339.17},portugues:{2017:247.63,2019:243.66,2023:258.9,2025:294.67}}],
     ['CETI DR JOSE DE MOURA FE',{matematica:{2017:239.71,2019:255.90,2023:254.44,2025:267.33},portugues:{2017:232.57,2019:260.09,2023:242.89,2025:286.26}}],
-    ['CETI DR JOSE GUSMAO',{matematica:{2017:248.21,2019:251.31,2023:265.08,2025:295.66},portugues:{2017:232.88,2023:245.63,2025:284.35}}],
+    ['CETI DR JOSE GUSMAO',{matematica:{2017:248.21,2019:251.31,2023:265.08,2025:295.66},portugues:{2017:232.88,2023:245.53,2025:284.35}}],
     ['CETI FAMILIA AGRICOLA DOM EDILBERTO II',{matematica:{2019:255.72,2025:256.75},portugues:{2019:237.78,2025:248.72}}],
     ['CETI FAMILIA AGRICOLA DOM EDILBERTO III',{matematica:{2017:261.41,2019:249.31,2023:253.05,2025:268.24},portugues:{2017:227.72,2019:228.21,2023:233.50,2025:247.81}}],
     ['CETI FAMILIA AGRICOLA DOM EDILBERTO IV',{matematica:{2017:264.86,2019:247.85,2023:249.27,2025:251.43},portugues:{2017:246.63,2019:238.57,2023:228.46,2025:248.02}}],
     ['CETI FAMILIA AGRICOLA DOM EDILBERTO V',{matematica:{2019:253.92,2023:259.80,2025:284.20},portugues:{2019:234.60,2023:225.85,2025:253.98}}],
     ['CETI FARMACEUTICO JOAO CARVALHO',{matematica:{2019:267.64,2025:280.08},portugues:{2019:258.05,2025:281.75}}],
-    ['CETI FRANCIVAL RODRIGUES DO NASCIMENTO',{matematica:{2017:258.72,2019:177.24,2021:252.05,2023:253.74,2025:261.19},portugues:{2019:198.47,2025:265.54}}],
-    ['CETI JOAO DE SOUSA MOURA',{matematica:{2017:238.36,2019:269.37,2021:267.15,2023:269.03,2025:295.62},portugues:{2019:261.91,2025:310.52}}],
-    ['CETI LUIZ UBIARCI DE CARVALHO',{matematica:{2017:249.29,2019:225.09,2023:248.24,2025:261.70},portugues:{2017:249.29,2019:230.66,2025:265.04}}],
-    ['CETI MIGUEL MARINHO',{matematica:{2017:243.62,2019:259.08,2023:272.67,2025:291.48},portugues:{2019:281.08,2025:303.25}}],
-    ['CETI ORLANDO CARVALHO',{matematica:{2017:249.88,2019:260.61,2023:265.11,2025:345.81},portugues:{2025:295.82}}],
-    ['CETI PROFESSOR BALDUINO BARBOSA DE DEUS',{matematica:{2019:248.21,2023:281.91,2025:294.09},portugues:{2019:262.25,2025:271.25}}],
+    ['CETI FRANCIVAL RODRIGUES DO NASCIMENTO',{matematica:{2017:258.72,2019:177.24,2021:252.05,2023:253.74,2025:261.19},portugues:{2019:198.47,2023:245.78,2025:265.54}}],
+    ['CETI JOAO DE SOUSA MOURA',{matematica:{2017:238.36,2019:269.37,2021:267.15,2023:269.03,2025:295.62},portugues:{2019:261.91,2023:271.7,2025:310.52}}],
+    ['CETI LUIZ UBIARCI DE CARVALHO',{matematica:{2017:249.29,2019:225.09,2023:248.24,2025:261.70},portugues:{2017:249.29,2019:230.66,2023:246.1,2025:265.04}}],
+    ['CETI MIGUEL MARINHO',{matematica:{2017:243.62,2019:259.08,2023:272.67,2025:291.48},portugues:{2019:281.08,2023:267.9,2025:303.25}}],
+    ['CETI ORLANDO CARVALHO',{matematica:{2017:249.88,2019:260.61,2023:265.11,2025:345.81},portugues:{2023:269.2,2025:295.82}}],
+    ['CETI PROFESSOR BALDUINO BARBOSA DE DEUS',{matematica:{2019:248.21,2023:281.91,2025:294.09},portugues:{2019:262.25,2023:281.2,2025:271.25}}],
     ['CETI ROCHA NETO',{matematica:{2017:277.00,2019:292.51,2021:273.01,2023:286.75,2025:291.71},portugues:{2023:276.98,2025:292.27}}],
-    ['CETI SAO JOAO BATISTA',{matematica:{2017:264.17,2019:265.39,2023:261.20,2025:272.16},portugues:{2017:249.38,2019:250.18,2025:266.96}}],
+    ['CETI SAO JOAO BATISTA',{matematica:{2017:264.17,2019:265.39,2023:261.20,2025:272.16},portugues:{2017:249.38,2019:250.18,2023:258.1,2025:266.96}}],
     ['CETI SAO SEBASTIAO',{matematica:{2017:283.29,2019:300.88,2021:305.11,2023:310.74,2025:345.39},portugues:{2021:312.76,2023:295.45,2025:314.99}}],
-    ['CETI SEVERO MARIA EULALIO',{matematica:{2019:271.40,2023:266.62,2025:271.22},portugues:{2019:261.90,2025:268.01}}],
+    ['CETI SEVERO MARIA EULALIO',{matematica:{2019:271.40,2023:266.62,2025:271.22},portugues:{2019:261.90,2023:265.7,2025:268.01}}],
     ['CETI WILSON NUNES MARTINS FILHO',{matematica:{2017:224.17,2019:285.07,2023:288.89,2025:339.54},portugues:{2023:274.05,2025:319.39}}],
     ['EFADE VII DONA JANDIRA',{matematica:{2019:241.06,2025:261.06},portugues:{2019:249.23,2025:252.29}}]
+  ]);
+
+
+  const SAEB_APPROX_VALUES=new Set([
+    'CETI CLEMENTINO MARTINS|portugues|2023',
+    'CETI DOM EDILBERTO DINKELBORG|portugues|2023',
+    'CETI JOAO DE SOUSA MOURA|portugues|2023',
+    'CETI LUIZ UBIARCI DE CARVALHO|portugues|2023',
+    'CETI MIGUEL MARINHO|portugues|2023',
+    'CETI ORLANDO CARVALHO|portugues|2023',
+    'CETI PROFESSOR BALDUINO BARBOSA DE DEUS|portugues|2023',
+    'CETI SAO JOAO BATISTA|portugues|2023',
+    'CETI SEVERO MARIA EULALIO|portugues|2023'
   ]);
 
   function saebKey(name=''){ return normalizeIdebGoalName(name); }
   function saebSubjectLabel(subject){ return subject==='portugues'?'Língua Portuguesa':'Matemática'; }
   function fmtSaeb(v){ const n=Number(v); return Number.isFinite(n)?n.toFixed(2).replace('.',','):'—'; }
+
+  function saebApprox(name,subject,year){
+    return SAEB_APPROX_VALUES.has(`${saebKey(name)}|${subject}|${Number(year)}`);
+  }
+  function fmtSaebEntry(name,subject,year,value){
+    const base=fmtSaeb(value);
+    return base==='—'?base:`${saebApprox(name,subject,year)?'≈ ':''}${base}`;
+  }
+  function fmtSignedSaeb(v){
+    const n=Number(v);
+    return Number.isFinite(n)?`${n>0?'+':''}${n.toFixed(2).replace('.',',')}`:'—';
+  }
+
 
   function saebIdebRow(name,year){
     const key=saebKey(name);
@@ -785,8 +811,129 @@
     if(schools.some(s=>s.key===cur)) el.value=cur;
   }
 
+
+  function saebComparableGrowth(subject,fromYear=2023,toYear=2025){
+    const rows=saebSelectedSchools().map(s=>{
+      const from=saebValue(s.name,subject,fromYear);
+      const to=saebValue(s.name,subject,toYear);
+      return {...s,from,to};
+    }).filter(r=>
+      Number.isFinite(r.from)&&Number.isFinite(r.to)&&
+      saebSelected(r.name,fromYear)&&saebSelected(r.name,toYear)
+    );
+    if(!rows.length) return {rows:[],from:null,to:null,delta:null,pct:null,n:0};
+    const from=rows.reduce((sum,r)=>sum+r.from,0)/rows.length;
+    const to=rows.reduce((sum,r)=>sum+r.to,0)/rows.length;
+    return {rows,from,to,delta:to-from,pct:from?((to/from)-1)*100:null,n:rows.length};
+  }
+
+  function saebCompareSvg(math,lp){
+    if(!math.n&&!lp.n) return '<div class="empty-block">Sem dados comparáveis para 2023 e 2025.</div>';
+    const data=[
+      {label:'Matemática',from:math.from,to:math.to},
+      {label:'Língua Portuguesa',from:lp.from,to:lp.to}
+    ].filter(x=>Number.isFinite(x.from)&&Number.isFinite(x.to));
+    const vals=data.flatMap(x=>[x.from,x.to]);
+    const W=720,H=270,padL=65,padR=32,padT=28,padB=52;
+    let min=Math.floor((Math.min(...vals)-12)/10)*10;
+    let max=Math.ceil((Math.max(...vals)+12)/10)*10;
+    if(max-min<40){min-=10;max+=10;}
+    const x1=190,x2=560;
+    const y=v=>padT+(max-v)*(H-padT-padB)/(max-min||1);
+    const grids=Array.from({length:5},(_,i)=>{
+      const val=min+(max-min)*i/4;
+      return `<line x1="${padL}" y1="${y(val)}" x2="${W-padR}" y2="${y(val)}" class="saeb-grid-line"/><text x="${padL-9}" y="${y(val)+4}" text-anchor="end" class="saeb-axis-text">${val.toFixed(0)}</text>`;
+    }).join('');
+    const colors=['#276ea3','#168153'];
+    const series=data.map((d,i)=>{
+      const c=colors[i];
+      return `<g>
+        <line x1="${x1}" y1="${y(d.from)}" x2="${x2}" y2="${y(d.to)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${x1}" cy="${y(d.from)}" r="6" fill="#fff" stroke="${c}" stroke-width="4"/>
+        <circle cx="${x2}" cy="${y(d.to)}" r="6" fill="#fff" stroke="${c}" stroke-width="4"/>
+        <text x="${x1}" y="${y(d.from)-12}" text-anchor="middle" fill="${c}" font-size="12" font-weight="800">${fmtSaeb(d.from)}</text>
+        <text x="${x2}" y="${y(d.to)-12}" text-anchor="middle" fill="${c}" font-size="12" font-weight="800">${fmtSaeb(d.to)}</text>
+        <text x="${x2+22}" y="${y(d.to)+4}" fill="${c}" font-size="11" font-weight="800">${esc(d.label)}</text>
+      </g>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="saeb-svg" role="img" aria-label="Comparativo de proficiência da 8ª GRE entre 2023 e 2025">${grids}${series}<text x="${x1}" y="${H-18}" text-anchor="middle" class="saeb-axis-text">2023</text><text x="${x2}" y="${H-18}" text-anchor="middle" class="saeb-axis-text">2025</text></svg>`;
+  }
+
+  function syncSaebSubjectButtons(){
+    const subject=$('#saebSubjectFilter')?.value||'matematica';
+    $$('[data-saeb-subject]').forEach(btn=>btn.classList.toggle('active',btn.dataset.saebSubject===subject));
+  }
+
+  function renderSaebGrowthComparison(){
+    const math=saebComparableGrowth('matematica',2023,2025);
+    const lp=saebComparableGrowth('portugues',2023,2025);
+
+    setText('#saebGrowthMath2023',fmtSaeb(math.from));
+    setText('#saebGrowthMath2025',fmtSaeb(math.to));
+    setText('#saebGrowthMathDelta',math.delta===null?'—':`${fmtSignedSaeb(math.delta)} pts`);
+    setText('#saebGrowthMathText',math.n?`${math.n} escola(s) comparáveis • ${math.pct>=0?'+':''}${math.pct.toFixed(1).replace('.',',')}%`:'Sem grupo comparável');
+
+    setText('#saebGrowthLp2023',fmtSaeb(lp.from));
+    setText('#saebGrowthLp2025',fmtSaeb(lp.to));
+    setText('#saebGrowthLpDelta',lp.delta===null?'—':`${fmtSignedSaeb(lp.delta)} pts`);
+    setText('#saebGrowthLpText',lp.n?`${lp.n} escola(s) comparáveis • ${lp.pct>=0?'+':''}${lp.pct.toFixed(1).replace('.',',')}%`:'Sem grupo comparável');
+
+    const chart=$('#saebDisciplineCompareChart');
+    if(chart) chart.innerHTML=saebCompareSvg(math,lp);
+
+    const summary=$('#saebGrowthSummary');
+    if(summary){
+      summary.innerHTML=`
+        <p>Entre <strong>2023</strong> e <strong>2025</strong>, considerando o mesmo grupo de escolas com resultado nas duas edições:</p>
+        <div class="saeb-analysis-badges">
+          <span class="${math.delta>=0?'up':'down'}">Matemática ${fmtSignedSaeb(math.delta)} pts</span>
+          <span class="${lp.delta>=0?'up':'down'}">Língua Portuguesa ${fmtSignedSaeb(lp.delta)} pts</span>
+        </div>
+        <p><strong>Matemática:</strong> ${fmtSaeb(math.from)} → ${fmtSaeb(math.to)} (${math.n} escola(s)).</p>
+        <p><strong>Língua Portuguesa:</strong> ${fmtSaeb(lp.from)} → ${fmtSaeb(lp.to)} (${lp.n} escola(s)).</p>
+        <p class="hint">O uso do mesmo grupo nos dois anos evita que a entrada ou saída de escolas distorça o crescimento da GRE.</p>`;
+    }
+
+    const tbody=$('#saebDisciplineCompareTable');
+    if(tbody){
+      const schools=saebSelectedSchools().map(s=>{
+        const m23=saebValue(s.name,'matematica',2023),m25=saebValue(s.name,'matematica',2025);
+        const p23=saebValue(s.name,'portugues',2023),p25=saebValue(s.name,'portugues',2025);
+        return {...s,m23,m25,p23,p25,
+          dm:Number.isFinite(m23)&&Number.isFinite(m25)?m25-m23:null,
+          dp:Number.isFinite(p23)&&Number.isFinite(p25)?p25-p23:null
+        };
+      }).filter(r=>saebSelected(r.name,2025)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+      setText('#saebCompareCount',`${schools.length} escola${schools.length===1?'':'s'} selecionada${schools.length===1?'':'s'}`);
+      tbody.innerHTML=schools.map(r=>{
+        const cm=r.dm===null?'neutral':r.dm>.05?'up':r.dm<-.05?'down':'stable';
+        const cp=r.dp===null?'neutral':r.dp>.05?'up':r.dp<-.05?'down':'stable';
+        return `<tr>
+          <td class="school-cell"><strong>${esc(r.name)}</strong></td>
+          <td>${fmtSaebEntry(r.name,'matematica',2023,r.m23)}</td>
+          <td>${fmtSaebEntry(r.name,'matematica',2025,r.m25)}</td>
+          <td><span class="ideb-evol ${cm}">${fmtSignedSaeb(r.dm)}</span></td>
+          <td>${fmtSaebEntry(r.name,'portugues',2023,r.p23)}</td>
+          <td>${fmtSaebEntry(r.name,'portugues',2025,r.p25)}</td>
+          <td><span class="ideb-evol ${cp}">${fmtSignedSaeb(r.dp)}</span></td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  function setIdebInternalTab(tab='overview'){
+    const saeb=tab==='saeb';
+    $('#idebOverviewPanel')?.classList.toggle('hidden',saeb);
+    $('#idebSaebPanel')?.classList.toggle('hidden',!saeb);
+    $('#idebOverviewTab')?.classList.toggle('active',!saeb);
+    $('#idebSaebTab')?.classList.toggle('active',saeb);
+    if(saeb) renderSaebProficiency();
+  }
+
   function renderSaebProficiency(){
     const table=$('#saebTable'); if(!table) return;
+    syncSaebSubjectButtons();
+    renderSaebGrowthComparison();
     if(!state.idebModuleReady){
       table.innerHTML='';
       $('#saebAnalysis').innerHTML='<div class="empty-block">O módulo IDEB precisa estar disponível para definir a composição das escolas.</div>';
@@ -859,7 +1006,7 @@
       const cls=r.evolution===null?'neutral':r.evolution>0.05?'up':r.evolution<-.05?'down':'stable';
       return `<tr>
         <td class="school-cell"><strong>${esc(r.name)}</strong></td>
-        ${SAEB_YEARS.map(y=>`<td class="saeb-score-cell ${y===year?'current':''}">${fmtSaeb(r.values[y])}</td>`).join('')}
+        ${SAEB_YEARS.map(y=>`<td class="saeb-score-cell ${y===year?'current':''}">${fmtSaebEntry(r.name,subject,y,r.values[y])}</td>`).join('')}
         <td><span class="ideb-evol ${cls}">${r.evolution===null?'—':`${r.evolution>0?'+':''}${r.evolution.toFixed(2).replace('.',',')}`}</span>${r.previous?`<small class="saeb-prev-note">desde ${r.previous.ano}</small>`:''}</td>
         <td><button class="action-btn" type="button" data-saeb-school="${esc(r.key)}">Analisar</button></td>
       </tr>`;
@@ -878,9 +1025,9 @@
       'Proficiência SAEB • Ensino Médio',
       `<div class="saeb-school-modal">
         <div class="table-wrap"><table class="mini-history-table saeb-school-table"><thead><tr><th>Edição</th><th>Língua Portuguesa</th><th>Matemática</th><th>GRE</th></tr></thead><tbody>
-          ${rows.map(r=>`<tr><td><strong>${r.year}</strong></td><td>${fmtSaeb(r.portugues)}</td><td>${fmtSaeb(r.matematica)}</td><td>${saebSelected(school.name,r.year)?'Considerada':'Fora da composição'}</td></tr>`).join('')}
+          ${rows.map(r=>`<tr><td><strong>${r.year}</strong></td><td>${fmtSaebEntry(school.name,'portugues',r.year,r.portugues)}</td><td>${fmtSaebEntry(school.name,'matematica',r.year,r.matematica)}</td><td>${saebSelected(school.name,r.year)?'Considerada':'Fora da composição'}</td></tr>`).join('')}
         </tbody></table></div>
-        <p class="hint">Fonte: relatórios IDEB/SAEB enviados à 8ª GRE. “—” indica que o relatório disponível não apresentou valor para aquela edição.</p>
+        <p class="hint">Fonte: relatórios IDEB/SAEB enviados à 8ª GRE. O símbolo ≈ indica valor de 2023 validado em tabela pública baseada nos dados do Inep quando o rótulo estava sobreposto no gráfico. “—” indica edição sem valor validado.</p>
         <div class="modal-actions"><button type="button" data-close class="btn primary">Fechar</button></div>
       </div>`
     );
@@ -1642,6 +1789,8 @@
     if(e.target.id==='driverNextMonth'){ driverCalendarDate=new Date(driverCalendarDate.getFullYear(),driverCalendarDate.getMonth()+1,1); renderDriverCalendar(); return; }
     const driverDate=e.target.closest('[data-driver-date]'); if(driverDate){ openDriverDay(driverDate.dataset.driverDate); return; }
     if(e.target.closest('[data-close-driver-modal]')){ closeDriverModal(); return; }
+    const idebTab=e.target.closest('[data-ideb-tab]'); if(idebTab){ setIdebInternalTab(idebTab.dataset.idebTab); return; }
+    const saebSubjectBtn=e.target.closest('[data-saeb-subject]'); if(saebSubjectBtn){ const el=$('#saebSubjectFilter'); if(el) el.value=saebSubjectBtn.dataset.saebSubject; renderSaebProficiency(); return; }
     if(e.target.id==='openIdebGoalsBtn'){ openIdebGoals2025(); return; }
     if(e.target.id==='editIdebCompositionBtn'){ openIdebComposition(); return; }
     if(e.target.id==='idebSelectAll'){ $$('[data-ideb-composition]').forEach(c=>c.checked=true); updateIdebCompositionCount(); return; }

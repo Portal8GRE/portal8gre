@@ -1,0 +1,28 @@
+PORTAL 8ª GRE — v0.8.8 — IDEB + PROFICIÊNCIA SAEB
+
+ALTERAÇÕES PRINCIPAIS
+- Proficiência SAEB não é mais uma aba separada de Ensino e Aprendizagem.
+- Agora fica dentro de "IDEB das Escolas".
+- Duas áreas internas: "IDEB e Metas" e "Proficiência SAEB".
+- Proficiência possui Matemática e Língua Portuguesa.
+- Corrigidos valores de LP 2023 que estavam ausentes porque os rótulos ficavam
+  sobrepostos aos de Matemática no gráfico dos relatórios.
+- Novo quadro "Crescimento da 8ª GRE — 2023 → 2025".
+- Novo comparativo Matemática × Língua Portuguesa.
+- Nova tabela por escola com 2023, 2025 e evolução em pontos nas duas disciplinas.
+- O crescimento da GRE usa o MESMO grupo de escolas com resultado nos dois anos,
+  evitando distorção por mudança de composição.
+- As escolas desmarcadas em "Definir escolas da GRE" não entram nas médias.
+
+COMO ATUALIZAR
+Substitua no GitHub somente:
+- index.html
+- js/app.js
+- css/styles.css
+
+NÃO É NECESSÁRIO EXECUTAR SQL NEM ALTERAR O SUPABASE.
+
+OBSERVAÇÃO SOBRE 2023
+Quando o valor de Língua Portuguesa estava encoberto no gráfico do relatório,
+ele foi conferido em tabela pública baseada nos dados do Inep. Esses casos são
+mostrados com o símbolo ≈ para deixar clara a precisão disponível.
