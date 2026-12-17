@@ -269,3 +269,20 @@ button:disabled{
     padding:16px 12px;
   }
 }
+
+
+/* =========================================================
+   PROFICIÊNCIA SAEB — MATEMÁTICA E LÍNGUA PORTUGUESA v0.8.7
+   ========================================================= */
+.saeb-entry-card{background:linear-gradient(135deg,#eef8ff,#fff);border-color:#cfe2ef}
+.saeb-entry-card .ensino-module-icon{background:#e8f3fb}
+.saeb-btn{background:#276ea3;color:#fff}.saeb-btn:hover{background:#205e8b}
+.saeb-banner{background:linear-gradient(120deg,#eef8ff,#f8fcff)}
+.saeb-notice{display:flex;gap:12px;align-items:flex-start;border:1px solid #cfe1ed;background:#f1f8fc;border-radius:12px;padding:13px 16px;margin-bottom:16px;font-size:.78rem;color:#4d6472}.saeb-notice strong{color:#245f86;white-space:nowrap}
+.saeb-filter-panel{margin-bottom:16px}.saeb-filter-row{display:flex;gap:10px;flex-wrap:wrap}.saeb-filter-row label{display:flex;flex-direction:column;gap:5px;font-size:.68rem;font-weight:800;color:#5d6c75}.saeb-filter-row select{min-width:175px;border:1px solid var(--border);border-radius:9px;background:#fff;padding:9px 10px;color:#263842}
+.saeb-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.saeb-kpi{background:#fff;border:1px solid var(--border);border-top:4px solid #82959f;border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0}.saeb-kpi.primary{border-top-color:#276ea3}.saeb-kpi.success{border-top-color:#21a366}.saeb-kpi.danger{border-top-color:#d85a4a}.saeb-kpi.evolution{border-top-color:#7a55a5}.saeb-kpi small{display:block;color:#71808a;font-size:.67rem;font-weight:800;line-height:1.3}.saeb-kpi strong{display:block;font-size:1.55rem;margin:7px 0 3px;color:#1d313c}.saeb-kpi span{display:block;color:#70808a;font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saeb-dashboard-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:16px;margin-bottom:16px}.saeb-chart{min-height:290px;display:grid;place-items:center;overflow:hidden}.saeb-svg{width:100%;height:auto;max-height:290px}.saeb-grid-line{stroke:#e4ebef;stroke-width:1}.saeb-axis-text{fill:#70808a;font-size:11px}.saeb-chart-line{fill:none;stroke:#276ea3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.saeb-chart-dot{fill:#fff;stroke:#276ea3;stroke-width:4}.saeb-chart-value{fill:#245f86;font-size:11px;font-weight:800}.saeb-chart-count{fill:#8a969d;font-size:9px}.saeb-analysis{font-size:.82rem;line-height:1.55;color:#455761}.saeb-analysis p{margin:0 0 11px}
+.saeb-table{min-width:1120px;width:100%}.saeb-table .school-cell{min-width:300px}.saeb-score-cell{text-align:center;font-variant-numeric:tabular-nums}.saeb-score-cell.current{background:#f0f7fb;color:#205f88;font-weight:800}.saeb-prev-note{display:block;margin-top:4px;color:#829099;font-size:.62rem}.saeb-school-table{min-width:620px}
+@media(max-width:1200px){.saeb-kpi-grid{grid-template-columns:repeat(3,1fr)}.saeb-dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.saeb-filter-row{width:100%}.saeb-filter-row label{flex:1;min-width:145px}.saeb-kpi-grid{grid-template-columns:repeat(2,1fr)}.saeb-notice{display:block}.saeb-notice strong{display:block;margin-bottom:5px}}
+@media(max-width:520px){.saeb-kpi-grid{grid-template-columns:1fr}}

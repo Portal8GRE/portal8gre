@@ -267,7 +267,7 @@
 
           <article class="sector-card sector-green sector-wide">
             <div class="sector-head"><div class="sector-icon">📖</div><h3>Ensino e Aprendizagem</h3></div>
-            <div class="sector-columns"><ul><li>GdA</li><li>Gestão da Aprendizagem</li><li>IDEB das Escolas</li><li>EPT</li><li>AE</li></ul><ul><li>Educação Física</li><li>Programas e Projetos</li><li>Seduc Olímpica</li><li>Canal Educação</li><li>PEPAI</li></ul></div>
+            <div class="sector-columns"><ul><li>GdA</li><li>Gestão da Aprendizagem</li><li>IDEB das Escolas</li><li>Proficiência SAEB</li><li>EPT</li><li>AE</li></ul><ul><li>Educação Física</li><li>Programas e Projetos</li><li>Seduc Olímpica</li><li>Canal Educação</li><li>PEPAI</li></ul></div>
             <button data-go="ensino" class="sector-btn">Acessar <span>→</span></button>
           </article>
 
@@ -371,6 +371,11 @@
             <div><p class="eyebrow">Indicadores</p><h3>IDEB das Escolas</h3><p>Resultados por etapa, evolução histórica e média das escolas que compõem a 8ª GRE em cada edição.</p></div>
             <button class="btn ideb-btn" type="button" data-go="ideb">Abrir IDEB das escolas</button>
           </article>
+          <article class="ensino-module-card saeb-entry-card">
+            <span class="ensino-module-icon">📈</span>
+            <div><p class="eyebrow">SAEB</p><h3>Proficiência em Matemática e Língua Portuguesa</h3><p>Evolução das notas padronizadas das escolas e da média simples da 8ª GRE nas edições disponíveis.</p></div>
+            <button class="btn saeb-btn" type="button" data-go="proficiencia">Abrir proficiências SAEB</button>
+          </article>
         </div>
       </section>
 
@@ -460,6 +465,89 @@
             </table>
           </div>
           <div id="idebEmpty" class="empty-block hidden">Nenhum resultado encontrado.</div>
+        </article>
+      </section>
+
+      <section id="proficiencia" class="view">
+        <div class="module-banner green-banner saeb-banner">
+          <div><p class="eyebrow">Ensino e Aprendizagem • SAEB</p><h1>Proficiência em Matemática e Língua Portuguesa</h1><p>Evolução das notas padronizadas das escolas e da média simples da 8ª GRE nas edições disponíveis do SAEB.</p></div>
+          <button class="btn ideb-btn" type="button" data-go="ideb">← Voltar ao IDEB</button>
+        </div>
+
+        <div class="saeb-notice">
+          <strong>Média simples da GRE.</strong>
+          <span>Em cada edição, entram no cálculo somente as escolas selecionadas que possuem resultado de proficiência disponível. Quando o relatório não apresenta uma edição, o Portal mostra “—”.</span>
+        </div>
+
+        <article class="panel saeb-filter-panel">
+          <div class="panel-header wrap">
+            <div><p class="eyebrow">Consulta</p><h3>Disciplina, edição e escola</h3></div>
+            <div class="saeb-filter-row">
+              <label>Disciplina
+                <select id="saebSubjectFilter">
+                  <option value="matematica">Matemática</option>
+                  <option value="portugues">Língua Portuguesa</option>
+                </select>
+              </label>
+              <label>Edição
+                <select id="saebYearFilter">
+                  <option value="2025">2025</option>
+                  <option value="2023">2023</option>
+                  <option value="2021">2021</option>
+                  <option value="2019">2019</option>
+                  <option value="2017">2017</option>
+                </select>
+              </label>
+              <label>Escola
+                <select id="saebSchoolFilter"><option value="">Todas as escolas selecionadas</option></select>
+              </label>
+              <label>Ordenar
+                <select id="saebSort">
+                  <option value="score_desc">Maior proficiência</option>
+                  <option value="score_asc">Menor proficiência</option>
+                  <option value="evol_desc">Maior evolução até 2025</option>
+                  <option value="evol_asc">Maior queda até 2025</option>
+                  <option value="school_asc">Escola A–Z</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <div class="saeb-kpi-grid">
+          <article class="saeb-kpi primary"><small>Média simples da 8ª GRE</small><strong id="saebKpiAverage">—</strong><span id="saebKpiAverageNote">—</span></article>
+          <article class="saeb-kpi"><small>Escolas com resultado</small><strong id="saebKpiSchools">—</strong><span id="saebKpiSchoolsNote">na edição selecionada</span></article>
+          <article class="saeb-kpi success"><small>Maior proficiência</small><strong id="saebKpiMax">—</strong><span id="saebKpiMaxSchool">—</span></article>
+          <article class="saeb-kpi danger"><small>Menor proficiência</small><strong id="saebKpiMin">—</strong><span id="saebKpiMinSchool">—</span></article>
+          <article class="saeb-kpi evolution"><small>Evolução da GRE</small><strong id="saebKpiEvolution">—</strong><span id="saebKpiEvolutionNote">em relação à edição anterior disponível</span></article>
+        </div>
+
+        <div class="saeb-dashboard-grid">
+          <article class="panel">
+            <div class="panel-header"><div><p class="eyebrow">Evolução da 8ª GRE</p><h3 id="saebChartTitle">Média de Matemática por edição</h3></div></div>
+            <div id="saebGreChart" class="saeb-chart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><p class="eyebrow">Leitura dos resultados</p><h3>Análise da proficiência</h3></div></div>
+            <div id="saebAnalysis" class="saeb-analysis">Selecione a disciplina e a edição.</div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-header wrap">
+            <div><p class="eyebrow">Escolas</p><h3>Evolução histórica da proficiência</h3></div>
+            <div class="ideb-table-tools">
+              <input id="saebSearch" placeholder="Buscar escola" />
+              <span id="saebResultCount" class="result-count">0 escolas</span>
+            </div>
+          </div>
+          <div class="table-wrap saeb-table-wrap">
+            <table class="saeb-table">
+              <thead><tr><th>Escola</th><th>2017</th><th>2019</th><th>2021</th><th>2023</th><th>2025</th><th>Evolução até 2025</th><th></th></tr></thead>
+              <tbody id="saebTable"></tbody>
+            </table>
+          </div>
+          <div id="saebEmpty" class="empty-block hidden">Nenhum resultado disponível para os filtros selecionados.</div>
         </article>
       </section>
 
@@ -595,7 +683,7 @@
   </dialog>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/store.js?v=0.8.6"></script>
-  <script src="js/app.js?v=0.8.6"></script>
+  <script src="js/store.js?v=0.8.7"></script>
+  <script src="js/app.js?v=0.8.7"></script>
 </body>
 </html>
